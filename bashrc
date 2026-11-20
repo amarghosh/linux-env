@@ -41,6 +41,12 @@ ord() {
   LC_CTYPE=C printf '%d' "'$1"
 }
 
+# shortcut to search a symbol and open the file
+vt() { vim -c "tjump /$1"; }
+
+# git tree
+gtree() { git ls-files "$@" | tree --fromfile ; }
+
 # make sure you've cloned this to $HOME/linux-env (or change this line)
 export PATH=$PATH:$HOME/linux-env
 
