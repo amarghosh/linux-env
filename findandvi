@@ -2,13 +2,17 @@
 
 # Find a file by name pattern and open it in $EDITOR (default: vi).
 #
-# usage: findandvi [-g] [-a] [-d dir] pattern
-#        findandvi [-g] [-a] dir pattern
+# usage: findandvi [-g] [-f] [-a] [-d dir] pattern
+#        findandvi [-g] [-f] [-a] dir pattern
 #
 #   -d dir  directory to search (default: current directory)
 #   -g      git-only: tracked files only
-#           (falls back to find, with a warning, outside a git repo)
+#           (falls back to find, with a warning, outside a git repo).
+#           This is the default when the search directory is the root
+#           of a git repo.
+#   -f      force find, even in the root of a git repo
 #   -a      do not skip node_modules, build dirs etc. in find mode
+#           (also turns off the git default)
 #
 # With several matches, uses fzf if installed, else a built-in
 # up/down menu (arrows or j/k, Enter to select, q/Esc to cancel).
@@ -16,18 +20,20 @@
 # Compatible with bash 3.2 (macOS default).
 
 usage() {
-    echo "usage: ${0##*/} [-g] [-a] [-d dir] pattern" >&2
-    echo "       ${0##*/} [-g] [-a] dir pattern" >&2
+    echo "usage: ${0##*/} [-g] [-f] [-a] [-d dir] pattern" >&2
+    echo "       ${0##*/} [-g] [-f] [-a] dir pattern" >&2
     exit 1
 }
 
 git_only=0
+force_find=0
 all=0
 root=""
 
-while getopts ":gad:h" opt; do
+while getopts ":gfad:h" opt; do
     case $opt in
         g) git_only=1 ;;
+        f) force_find=1 ;;
         a) all=1 ;;
         d) root=$OPTARG ;;
         *) usage ;;
@@ -54,6 +60,14 @@ if [ ! -d "$root" ]; then
     exit 1
 fi
 root=$(cd "$root" && pwd)
+
+# default to git-only when searching from the root of a git repo
+if [ $git_only -eq 0 ] && [ $force_find -eq 0 ] && [ $all -eq 0 ]; then
+    top=$(git -C "$root" rev-parse --show-toplevel 2>/dev/null)
+    if [ -n "$top" ] && [ "$top" = "$(cd "$root" && pwd -P)" ]; then
+        git_only=1
+    fi
+fi
 
 # ---- collect matches (paths relative to $root) -------------------------
 

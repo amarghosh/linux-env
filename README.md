@@ -7,14 +7,15 @@ Basic config files, scripts and aliases that would make it easier to work with t
 Use this to quickly open a file in your editor (`$EDITOR`, default `vi`) even if you are not sure of the path.
 
 ``` bash
-findandvi [-g] [-a] [-d dir] pattern
-findandvi [-g] [-a] dir pattern
+findandvi [-g] [-f] [-a] [-d dir] pattern
+findandvi [-g] [-f] [-a] dir pattern
 ```
 Options:
 
 - `-d dir`: directory to search. Defaults to the current directory. The positional `dir` form is equivalent, but giving both is an error.
-- `-g`: git-only. Searches tracked files (`git ls-files`). Outside a git repo it prints a warning and falls back to `find`.
-- `-a`: in `find` mode, do not skip `.git`, `node_modules`, `build`, `dist`, `target`, `__pycache__` and `.venv`, which are skipped by default.
+- `-g`: git-only. Searches tracked files (`git ls-files`). Outside a git repo it prints a warning and falls back to `find`. This is the default when the search directory is the root of a git repo.
+- `-f`: force `find`, even in the root of a git repo (to include untracked files).
+- `-a`: in `find` mode, do not skip `.git`, `node_modules`, `build`, `dist`, `target`, `__pycache__` and `.venv`, which are skipped by default. Also turns off the git default.
 
 Matching is case-insensitive on the file name. Names containing spaces are handled. Here is a simple command that opens the file matching `"*test.c*"` somewhere under the current directory
 ``` bash
